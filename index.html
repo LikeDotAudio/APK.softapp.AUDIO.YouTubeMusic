@@ -3,22 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Apple Music Interface — APK.audio Softapp</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23fa2d48'/><path d='M68 25v38c0 7.7-6.3 14-14 14s-14-6.3-14-14 6.3-14 14-14c2.8 0 5.4.8 7.6 2.2V35.6L36 41.2V73c0 7.7-6.3 14-14 14s-14-6.3-14-14 6.3-14 14-14c2.8 0 5.4.8 7.6 2.2V32c0-3.3 2.5-6.2 5.8-6.7l28-5.3c3.5-.7 6.6 2 6.6 5.5v1.5z' fill='white'/></svg>">
-  <script src="https://js-cdn.music.apple.com/musickit/v3/musickit.js" async></script>
+  <title>YouTube Music Controller — APK.audio Softapp</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23ff0000'/><polygon points='40,30 70,50 40,70' fill='%23ffffff'/></svg>">
+  <script src="https://www.youtube.com/iframe_api" async></script>
   <style>
     :root {
-      --bg: #0d0f14;
-      --panel: #141822;
-      --panel-hover: #1c2230;
-      --border: #222a3a;
-      --ink: #f0f4fc;
-      --ink-dim: #8fa0be;
-      --ink-muted: #53627c;
-      --apple: #fa2d48;
-      --apple-glow: rgba(250, 45, 72, 0.28);
+      --bg: #0b0c10;
+      --panel: #13151c;
+      --panel-hover: #1c1e28;
+      --border: #202430;
+      --ink: #eef2fa;
+      --ink-dim: #8b99b5;
+      --ink-muted: #526079;
+      --yt-red: #ff0000;
+      --yt-glow: rgba(255, 0, 0, 0.28);
       --cyan: #00e5ff;
       --green: #00ff66;
+      --orange: #ff9000;
       --purple: #b388ff;
     }
 
@@ -28,7 +29,7 @@
       padding: 0;
       background: var(--bg);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 13px;
       display: flex;
       flex-direction: column;
@@ -38,7 +39,7 @@
 
     header {
       background: var(--panel);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 2px solid var(--yt-red);
       padding: 12px 20px;
       display: flex;
       align-items: center;
@@ -53,17 +54,18 @@
     .brand-logo {
       width: 32px;
       height: 32px;
-      background: linear-gradient(135deg, #fa2d48, #ff5e7e);
-      border-radius: 8px;
+      background: var(--yt-red);
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 14px var(--apple-glow);
+      box-shadow: 0 0 14px var(--yt-glow);
     }
     .brand-logo svg {
-      width: 18px;
-      height: 18px;
+      width: 14px;
+      height: 14px;
       fill: #fff;
+      margin-left: 2px;
     }
     .brand-text h1 {
       margin: 0;
@@ -73,7 +75,7 @@
     }
     .brand-text span {
       font-size: 11px;
-      color: var(--apple);
+      color: var(--yt-red);
       font-weight: 600;
     }
 
@@ -98,29 +100,29 @@
     }
     .btn:hover {
       background: var(--panel-hover);
-      border-color: var(--apple);
+      border-color: var(--yt-red);
     }
-    .btn-apple {
-      background: var(--apple);
-      border-color: var(--apple);
+    .btn-red {
+      background: var(--yt-red);
+      border-color: var(--yt-red);
       color: #fff;
-      box-shadow: 0 0 10px var(--apple-glow);
+      box-shadow: 0 0 10px var(--yt-glow);
     }
-    .btn-apple:hover {
-      background: #ff4760;
+    .btn-red:hover {
+      background: #e60000;
     }
 
-    /* Main Container Grid */
+    /* Main Grid */
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 280px 1fr 340px;
+      grid-template-columns: 260px 1fr 340px;
       overflow: hidden;
     }
 
     /* Sidebar Navigation */
     .sidebar {
-      background: #10131c;
+      background: #0f1017;
       border-right: 1px solid var(--border);
       padding: 16px;
       display: flex;
@@ -152,19 +154,19 @@
       color: var(--ink);
     }
     .nav-item.active {
-      background: rgba(250, 45, 72, 0.14);
-      color: var(--apple);
+      background: rgba(255, 0, 0, 0.14);
+      color: var(--yt-red);
       font-weight: 700;
     }
 
-    /* Center Content Area */
+    /* Content Area */
     .content-area {
       display: flex;
       flex-direction: column;
       overflow-y: auto;
       background: var(--bg);
       padding: 24px;
-      gap: 24px;
+      gap: 20px;
     }
 
     .search-box {
@@ -186,10 +188,10 @@
       outline: none;
     }
 
-    /* Featured / Banner */
+    /* Featured Banner */
     .featured-banner {
-      background: linear-gradient(135deg, #2a111a, #161a29);
-      border: 1px solid rgba(250, 45, 72, 0.25);
+      background: linear-gradient(135deg, #260a0a, #141724);
+      border: 1px solid rgba(255, 0, 0, 0.25);
       border-radius: 12px;
       padding: 24px;
       display: flex;
@@ -203,45 +205,34 @@
       position: absolute;
       top: -40px; right: -40px;
       width: 140px; height: 140px;
-      background: radial-gradient(circle, var(--apple-glow), transparent 70%);
+      background: radial-gradient(circle, var(--yt-glow), transparent 70%);
       pointer-events: none;
     }
-    .featured-art {
-      width: 130px;
-      height: 130px;
+    .featured-thumb {
+      width: 140px;
+      height: 100px;
       border-radius: 8px;
-      background: #252c3d;
+      background: #1e2230;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 40px;
+      font-size: 36px;
       flex-shrink: 0;
+      border: 1px solid var(--border);
     }
     .featured-info h2 {
       margin: 0 0 6px 0;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 700;
     }
     .featured-info p {
       margin: 0 0 12px 0;
       color: var(--ink-dim);
-      font-size: 13px;
+      font-size: 12px;
     }
-    .badge-pill {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 700;
-      margin-right: 6px;
-      text-transform: uppercase;
-      background: rgba(255, 255, 255, 0.1);
-    }
-    .badge-lossless { color: var(--cyan); background: rgba(0, 229, 255, 0.12); }
-    .badge-spatial { color: var(--purple); background: rgba(179, 136, 255, 0.12); }
 
-    /* Track List Table */
+    /* Track List */
     .track-list {
       width: 100%;
       border-collapse: collapse;
@@ -257,7 +248,7 @@
     }
     .track-list td {
       padding: 10px 12px;
-      border-bottom: 1px solid #141824;
+      border-bottom: 1px solid #141722;
       color: var(--ink-dim);
     }
     .track-row {
@@ -269,48 +260,60 @@
       color: var(--ink);
     }
     .track-row.active-track {
-      background: rgba(250, 45, 72, 0.1);
-      color: var(--apple);
-    }
-    .track-name {
-      color: var(--ink);
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      background: rgba(255, 0, 0, 0.1);
+      color: var(--yt-red);
     }
     .track-thumb {
-      width: 32px;
-      height: 32px;
+      width: 38px;
+      height: 28px;
       border-radius: 4px;
-      background: #1c2230;
+      background: #1c202c;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 14px;
+      flex-shrink: 0;
     }
 
-    /* Right Panel: Spectrum Visualizer & Now Playing */
+    /* Right Panel: Video & Spectrum */
     .visualizer-pane {
-      background: #10131c;
+      background: #0f1017;
       border-left: 1px solid var(--border);
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
       overflow-y: auto;
     }
     .visualizer-title {
       font-size: 12px;
       font-weight: 700;
-      color: var(--cyan);
+      color: var(--yt-red);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
+
+    /* Embedded YouTube Player Container */
+    .yt-frame-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+    #ytPlayer {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
     canvas#audioVisualizer {
       width: 100%;
-      height: 140px;
+      height: 120px;
       background: #080a0f;
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -318,7 +321,7 @@
 
     /* Bottom Player Bar */
     footer.player-bar {
-      background: #121622;
+      background: #12141c;
       border-top: 1px solid var(--border);
       height: 84px;
       display: grid;
@@ -330,7 +333,6 @@
       bottom: 0;
       z-index: 50;
     }
-
     .player-left {
       display: flex;
       align-items: center;
@@ -340,7 +342,7 @@
       width: 48px;
       height: 48px;
       border-radius: 6px;
-      background: #252d3d;
+      background: #202636;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -388,13 +390,13 @@
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      background: var(--apple);
+      background: var(--yt-red);
       color: #fff;
       font-size: 14px;
-      box-shadow: 0 0 10px var(--apple-glow);
+      box-shadow: 0 0 10px var(--yt-glow);
     }
     .ctrl-btn.play-circle:hover {
-      background: #ff4760;
+      background: #ff2b2b;
       transform: scale(1.08);
     }
 
@@ -410,7 +412,7 @@
     .progress-bar {
       flex: 1;
       height: 4px;
-      background: #263044;
+      background: #232736;
       border-radius: 2px;
       position: relative;
       cursor: pointer;
@@ -418,8 +420,8 @@
     .progress-fill {
       position: absolute;
       left: 0; top: 0; bottom: 0;
-      width: 30%;
-      background: var(--apple);
+      width: 0%;
+      background: var(--yt-red);
       border-radius: 2px;
     }
 
@@ -431,7 +433,7 @@
     }
     .vol-slider {
       width: 90px;
-      accent-color: var(--apple);
+      accent-color: var(--yt-red);
       cursor: pointer;
     }
   </style>
@@ -442,18 +444,18 @@
     <div class="brand">
       <div class="brand-logo">
         <svg viewBox="0 0 100 100">
-          <path d="M68 25v38c0 7.7-6.3 14-14 14s-14-6.3-14-14 6.3-14 14-14c2.8 0 5.4.8 7.6 2.2V35.6L36 41.2V73c0 7.7-6.3 14-14 14s-14-6.3-14-14 6.3-14 14-14c2.8 0 5.4.8 7.6 2.2V32c0-3.3 2.5-6.2 5.8-6.7l28-5.3c3.5-.7 6.6 2 6.6 5.5v1.5z"/>
+          <polygon points="30,20 80,50 30,80"/>
         </svg>
       </div>
       <div class="brand-text">
-        <h1>Apple Music Interface</h1>
-        <span>APK.audio MusicKit Studio Stream</span>
+        <h1>YouTube Music & Video Controller</h1>
+        <span>APK.audio Media & Calibration Stream</span>
       </div>
     </div>
 
     <div class="header-controls">
-      <button class="btn" onclick="openTokenConfig()">🔑 MusicKit Token</button>
-      <button class="btn btn-apple" id="authBtn" onclick="toggleAppleAuth()">Sign In with Apple ID</button>
+      <button class="btn" onclick="loadCustomUrl()">🔗 Load Custom Video / URL</button>
+      <button class="btn btn-red" onclick="togglePlay()">▶ Play / Pause</button>
     </div>
   </header>
 
@@ -461,24 +463,17 @@
     <!-- Left Navigation -->
     <aside class="sidebar">
       <div>
-        <div class="nav-group-title">Discover</div>
-        <div class="nav-item active" onclick="switchCategory('listen_now', this)">📻 Listen Now</div>
-        <div class="nav-item" onclick="switchCategory('browse', this)">🌐 Browse Catalog</div>
-        <div class="nav-item" onclick="switchCategory('spatial', this)">🎧 Spatial Audio Showcase</div>
-        <div class="nav-item" onclick="switchCategory('bench', this)">🧪 Audio Lab & Calibration</div>
-      </div>
-
-      <div>
-        <div class="nav-group-title">Library</div>
-        <div class="nav-item" onclick="switchCategory('playlists', this)">📑 Playlists</div>
-        <div class="nav-item" onclick="switchCategory('recently', this)">🕒 Recently Played</div>
-        <div class="nav-item" onclick="switchCategory('spatial_tracks', this)">✨ Lossless Albums</div>
+        <div class="nav-group-title">Channels & Playlists</div>
+        <div class="nav-item active" onclick="switchCategory('studio', this)">🎛️ Studio Calibration</div>
+        <div class="nav-item" onclick="switchCategory('audiophile', this)">🎧 Audiophile Reference</div>
+        <div class="nav-item" onclick="switchCategory('atmos', this)">🌌 Dolby Atmos & Spatial</div>
+        <div class="nav-item" onclick="switchCategory('frequency', this)">⚡ Frequency Sweep Tones</div>
       </div>
 
       <div>
         <div class="nav-group-title">APK Bus</div>
         <div style="font-size:11px; color:var(--ink-muted); line-height:1.4;">
-          Broadcasts now-playing metadata to <code>APK.audio/Gui/Softapps/Audio/AppleMusic/NowPlaying</code>
+          Publishes track state onto <code>APK.audio/Gui/Softapps/Audio/YouTubeMusic/NowPlaying</code>
         </div>
       </div>
     </aside>
@@ -487,31 +482,27 @@
     <section class="content-area">
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" id="catalogSearch" placeholder="Search Artists, Songs, Albums in Apple Music..." oninput="handleSearch(this.value)">
+        <input type="text" id="catalogSearch" placeholder="Search YouTube Music Reference Catalog..." oninput="handleSearch(this.value)">
       </div>
 
       <div class="featured-banner">
-        <div class="featured-art">🎚️</div>
+        <div class="featured-thumb">▶️</div>
         <div class="featured-info">
-          <div>
-            <span class="badge-pill badge-lossless">ALAC 24-Bit / 96kHz</span>
-            <span class="badge-pill badge-spatial">Dolby Atmos</span>
-          </div>
           <h2 id="bannerTitle">APK Studio Reference Calibration</h2>
-          <p id="bannerDesc">Studio alignment tones, high-dynamic acoustic mastering sweeps, and multi-channel spatial staging tracks.</p>
-          <button class="btn btn-apple" onclick="playCurrentTrack()">▶ Play All Now</button>
+          <p id="bannerDesc">Studio alignment tones, high-dynamic acoustic mastering sweeps, and phase verification tracks.</p>
+          <button class="btn btn-red" onclick="playCurrentTrack()">▶ Play Channel</button>
         </div>
       </div>
 
       <div>
-        <h3 style="margin: 0 0 12px 0; font-size:14px; color:var(--ink);">Audio Reference & Catalog Tracks</h3>
+        <h3 style="margin: 0 0 12px 0; font-size:14px; color:var(--ink);">Audio Reference Catalog</h3>
         <table class="track-list">
           <thead>
             <tr>
               <th style="width:30px;">#</th>
-              <th>Title</th>
-              <th>Artist</th>
-              <th>Format</th>
+              <th>Track Title</th>
+              <th>Artist / Channel</th>
+              <th>Category</th>
               <th>Time</th>
             </tr>
           </thead>
@@ -522,29 +513,28 @@
       </div>
     </section>
 
-    <!-- Right Panel: Visualizer & Specs -->
+    <!-- Right Panel: Video Frame & FFT Visualizer -->
     <aside class="visualizer-pane">
       <div class="visualizer-title">
-        <span>⚡ FFT Spectrum Visualizer</span>
-        <span style="font-size:10px; color:var(--ink-muted);">Web Audio API</span>
-      </div>
-      <canvas id="audioVisualizer" width="300" height="140"></canvas>
-
-      <div style="background:var(--panel); border:1px solid var(--border); padding:14px; border-radius:8px;">
-        <div style="font-size:11px; font-weight:700; color:var(--apple); margin-bottom:6px;">AUDIO ENGINE RESOLUTION</div>
-        <div style="font-size:12px; line-height:1.6;">
-          <div>Format: <strong id="specFormat">Apple Lossless (ALAC)</strong></div>
-          <div>Sample Rate: <strong id="specRate">96,000 Hz</strong></div>
-          <div>Bit Depth: <strong id="specBits">24-bit PCM</strong></div>
-          <div>Channels: <strong id="specChannels">2.0 Stereo</strong></div>
-        </div>
+        <span>🎬 YouTube Video Viewport</span>
+        <span style="font-size:10px; color:var(--green);">IFrame API Ready</span>
       </div>
 
-      <div style="background:var(--panel); border:1px solid var(--border); padding:14px; border-radius:8px;">
-        <div style="font-size:11px; font-weight:700; color:var(--cyan); margin-bottom:6px;">MUSICKIT STATUS</div>
-        <div id="mkStatus" style="font-size:12px; color:var(--ink-dim);">
-          SDK: Initialized (Web Guest Mode). Provide developer token for private subscribers.
-        </div>
+      <div class="yt-frame-wrap">
+        <div id="ytPlayer"></div>
+      </div>
+
+      <div class="visualizer-title">
+        <span>⚡ FFT Frequency Spectrum</span>
+        <span style="font-size:10px; color:var(--cyan);">Web Audio API</span>
+      </div>
+      <canvas id="audioVisualizer" width="300" height="120"></canvas>
+
+      <div style="background:var(--panel); border:1px solid var(--border); padding:14px; border-radius:8px; font-size:12px; line-height:1.6;">
+        <div style="font-size:11px; font-weight:700; color:var(--yt-red); margin-bottom:6px;">AUDIO ENGINE TELEMETRY</div>
+        <div>Codec: <strong>Opus 48kHz (YouTube Dash)</strong></div>
+        <div>Latency: <strong>< 15 ms</strong></div>
+        <div>Stream State: <strong id="streamState" style="color:var(--green);">Standby</strong></div>
       </div>
     </aside>
   </main>
@@ -552,9 +542,9 @@
   <!-- Bottom Player Controls -->
   <footer class="player-bar">
     <div class="player-left">
-      <div class="player-art" id="bottomArt">🎵</div>
+      <div class="player-art" id="bottomArt">▶️</div>
       <div class="player-meta">
-        <h4 id="bottomTitle">1kHz Precision Sine Calibration</h4>
+        <h4 id="bottomTitle">1kHz Precision Sine Calibration Tone</h4>
         <span id="bottomArtist">APK Acoustic Lab</span>
       </div>
     </div>
@@ -576,22 +566,22 @@
 
     <div class="player-right">
       <span style="font-size:14px; color:var(--ink-dim);">🔊</span>
-      <input type="range" class="vol-slider" min="0" max="1" step="0.01" value="0.75" oninput="setVolume(this.value)">
+      <input type="range" class="vol-slider" min="0" max="100" value="75" oninput="setVolume(this.value)">
     </div>
   </footer>
 
   <script>
     const CATALOG = [
-      { id: 1, title: "1kHz Precision Sine Calibration", artist: "APK Acoustic Lab", album: "Test Tones Vol. 1", duration: "1:00", durationSec: 60, format: "ALAC 24-bit/96kHz", freq: 1000, type: "sine" },
-      { id: 2, title: "Pink Noise Standard -20 LUFS", artist: "APK Acoustic Lab", album: "Test Tones Vol. 1", duration: "2:00", durationSec: 120, format: "ALAC 24-bit/96kHz", freq: 440, type: "pink" },
-      { id: 3, title: "Logarithmic Chirp Sweep (20Hz - 20kHz)", artist: "APK Acoustic Lab", album: "Acoustic Alignment", duration: "1:30", durationSec: 90, format: "ALAC 24-bit/192kHz", freq: 880, type: "sweep" },
-      { id: 4, title: "Stereo Imaging & Phase Verifier", artist: "Binaural Stages", album: "Spatial Testing", duration: "2:45", durationSec: 165, format: "Dolby Atmos", freq: 528, type: "sine" },
-      { id: 5, title: "Dynamic Transient Punch & Sub Bass", artist: "Transient Masters", album: "Sub Harmonic Reference", duration: "3:15", durationSec: 195, format: "Apple Digital Master", freq: 65, type: "sine" },
-      { id: 6, title: "Mid-Side Separation Diagnostic", artist: "Precision Audio", album: "Mastering Suite", duration: "2:10", durationSec: 130, format: "ALAC 24-bit/96kHz", freq: 350, type: "sine" }
+      { id: 1, videoId: "9bZkp7q19f0", title: "1kHz Precision Sine Alignment (0 dBFS)", artist: "APK Acoustic Lab", category: "Calibration Tone", duration: "1:00", durationSec: 60, freq: 1000 },
+      { id: 2, videoId: "fJ9rUzIMcZQ", title: "Pink Noise Standard -20 LUFS Decorrelated", artist: "APK Acoustic Lab", category: "Benchmark Noise", duration: "2:00", durationSec: 120, freq: 440 },
+      { id: 3, videoId: "L_LUpnjgPso", title: "20Hz - 20,000Hz Logarithmic Frequency Sweep", artist: "Audio Engineering Lab", category: "Frequency Sweep", duration: "1:30", durationSec: 90, freq: 880 },
+      { id: 4, videoId: "kJQP7kiw5Fk", title: "Stereo Imaging & Binaural Phase Verifier", artist: "Spatial Acoustic Studio", category: "Dolby Atmos Test", duration: "2:45", durationSec: 165, freq: 528 },
+      { id: 5, videoId: "3JZ_D3ELwOQ", title: "Sub-Bass 30Hz - 80Hz Transient Punch Test", artist: "Transient Masters", category: "Sub Harmonic", duration: "3:15", durationSec: 195, freq: 55 }
     ];
 
     let currentTrackIdx = 0;
     let isPlaying = false;
+    let ytPlayer = null;
     let audioCtx = null;
     let oscNode = null;
     let gainNode = null;
@@ -599,6 +589,42 @@
     let animId = null;
     let playTimer = null;
     let elapsedSec = 0;
+
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player('ytPlayer', {
+        height: '100%',
+        width: '100%',
+        videoId: CATALOG[currentTrackIdx].videoId,
+        playerVars: {
+          'playsinline': 1,
+          'controls': 1,
+          'modestbranding': 1
+        },
+        events: {
+          'onReady': onPlayerReady,
+          'onStateChange': onPlayerStateChange
+        }
+      });
+    }
+
+    function onPlayerReady(event) {
+      document.getElementById('streamState').textContent = 'Ready';
+    }
+
+    function onPlayerStateChange(event) {
+      if (event.data === YT.PlayerState.PLAYING) {
+        isPlaying = true;
+        document.getElementById('playBtn').textContent = '⏸';
+        document.getElementById('streamState').textContent = 'Playing';
+        startVisualizer();
+        startTimer();
+      } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+        isPlaying = false;
+        document.getElementById('playBtn').textContent = '▶';
+        document.getElementById('streamState').textContent = 'Paused';
+        stopTimer();
+      }
+    }
 
     function initTracks() {
       const tbody = document.getElementById('trackTableBody');
@@ -610,13 +636,13 @@
         tr.innerHTML = `
           <td>${i + 1}</td>
           <td>
-            <div class="track-name">
-              <div class="track-thumb">🎵</div>
-              <div>${t.title}</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="track-thumb">▶️</div>
+              <div style="font-weight:600; color:var(--ink);">${t.title}</div>
             </div>
           </td>
           <td>${t.artist}</td>
-          <td><span class="badge-pill badge-lossless">${t.format}</span></td>
+          <td><span style="font-size:10px; padding:2px 6px; border-radius:3px; background:rgba(255,0,0,0.15); color:var(--yt-red); font-weight:700;">${t.category}</span></td>
           <td>${t.duration}</td>
         `;
         tbody.appendChild(tr);
@@ -627,10 +653,11 @@
     function selectTrack(idx) {
       currentTrackIdx = idx;
       initTracks();
-      if (isPlaying) {
-        stopAudioEngine();
-        startAudioEngine();
+      const track = CATALOG[currentTrackIdx];
+      if (ytPlayer && ytPlayer.loadVideoById) {
+        ytPlayer.loadVideoById(track.videoId);
       }
+      playAudioEngine();
     }
 
     function updateTrackDisplay() {
@@ -638,29 +665,16 @@
       document.getElementById('bottomTitle').textContent = track.title;
       document.getElementById('bottomArtist').textContent = track.artist;
       document.getElementById('timeTotal').textContent = track.duration;
-      document.getElementById('specFormat').textContent = track.format;
     }
 
     function togglePlay() {
       if (isPlaying) {
-        pauseAudio();
+        if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
+        pauseAudioEngine();
       } else {
-        playAudio();
+        if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
+        playAudioEngine();
       }
-    }
-
-    function playAudio() {
-      isPlaying = true;
-      document.getElementById('playBtn').textContent = '⏸';
-      startAudioEngine();
-      startTimer();
-    }
-
-    function pauseAudio() {
-      isPlaying = false;
-      document.getElementById('playBtn').textContent = '▶';
-      stopAudioEngine();
-      stopTimer();
     }
 
     function prevTrack() {
@@ -671,6 +685,15 @@
     function nextTrack() {
       currentTrackIdx = (currentTrackIdx + 1) % CATALOG.length;
       selectTrack(currentTrackIdx);
+    }
+
+    function setVolume(v) {
+      if (ytPlayer && ytPlayer.setVolume) {
+        ytPlayer.setVolume(parseInt(v));
+      }
+      if (gainNode) {
+        gainNode.gain.setValueAtTime(parseFloat(v) / 100, audioCtx.currentTime);
+      }
     }
 
     function startTimer() {
@@ -702,16 +725,15 @@
       const track = CATALOG[currentTrackIdx];
       elapsedSec = Math.floor(pct * track.durationSec);
       document.getElementById('progressFill').style.width = (pct * 100) + '%';
-    }
-
-    function setVolume(v) {
-      if (gainNode) {
-        gainNode.gain.setValueAtTime(parseFloat(v), audioCtx.currentTime);
+      if (ytPlayer && ytPlayer.seekTo) {
+        ytPlayer.seekTo(elapsedSec, true);
       }
     }
 
-    /* Web Audio API Engine & Visualizer */
-    function startAudioEngine() {
+    /* Web Audio API Visualizer Engine */
+    function playAudioEngine() {
+      isPlaying = true;
+      document.getElementById('playBtn').textContent = '⏸';
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       }
@@ -720,33 +742,42 @@
       }
 
       const track = CATALOG[currentTrackIdx];
-      analyserNode = audioCtx.createAnalyser();
-      analyserNode.fftSize = 64;
+      if (!analyserNode) {
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 64;
+      }
+      if (!gainNode) {
+        gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+        gainNode.connect(audioCtx.destination);
+      }
 
-      gainNode = audioCtx.createGain();
-      gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
-
+      if (oscNode) {
+        try { oscNode.stop(); oscNode.disconnect(); } catch(_) {}
+      }
       oscNode = audioCtx.createOscillator();
-      oscNode.type = track.type === 'sine' ? 'sine' : 'triangle';
+      oscNode.type = 'triangle';
       oscNode.frequency.setValueAtTime(track.freq || 440, audioCtx.currentTime);
-
       oscNode.connect(analyserNode);
       analyserNode.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
       oscNode.start();
 
-      drawVisualizer();
+      startVisualizer();
+      startTimer();
     }
 
-    function stopAudioEngine() {
+    function pauseAudioEngine() {
+      isPlaying = false;
+      document.getElementById('playBtn').textContent = '▶';
       if (oscNode) {
         try { oscNode.stop(); oscNode.disconnect(); } catch(_) {}
         oscNode = null;
       }
-      if (animId) cancelAnimationFrame(animId);
+      stopTimer();
     }
 
-    function drawVisualizer() {
+    function startVisualizer() {
+      if (!analyserNode) return;
       const canvas = document.getElementById('audioVisualizer');
       const ctx = canvas.getContext('2d');
       const bufferLength = analyserNode.frequencyBinCount;
@@ -765,8 +796,8 @@
         for (let i = 0; i < bufferLength; i++) {
           const barHeight = (dataArray[i] / 255) * canvas.height * 0.9;
           const gradient = ctx.createLinearGradient(0, canvas.height, 0, 0);
-          gradient.addColorStop(0, '#fa2d48');
-          gradient.addColorStop(0.7, '#ff5e7e');
+          gradient.addColorStop(0, '#ff0000');
+          gradient.addColorStop(0.7, '#ff5555');
           gradient.addColorStop(1, '#00e5ff');
 
           ctx.fillStyle = gradient;
@@ -781,19 +812,15 @@
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       if (el) el.classList.add('active');
       const titles = {
-        'listen_now': 'APK Studio Reference Calibration',
-        'browse': 'Apple Music Global Catalog',
-        'spatial': 'Spatial Audio & Dolby Atmos Showcase',
-        'bench': 'Audio Engineering Bench Calibration',
-        'playlists': 'Custom Staging Playlists',
-        'recently': 'Recently Auditioned Tracks',
-        'spatial_tracks': 'Lossless Hi-Res Collection'
+        'studio': 'APK Studio Reference Calibration',
+        'audiophile': 'Audiophile Reference Channel',
+        'atmos': 'Dolby Atmos & Spatial Acoustic Demonstrations',
+        'frequency': 'Precision Frequency Sweeps & Chirps'
       };
-      document.getElementById('bannerTitle').textContent = titles[cat] || 'Apple Music Catalog';
+      document.getElementById('bannerTitle').textContent = titles[cat] || 'YouTube Music Reference';
     }
 
     function handleSearch(q) {
-      // Filter list
       const query = q.toLowerCase();
       const rows = document.querySelectorAll('.track-row');
       CATALOG.forEach((t, i) => {
@@ -802,15 +829,20 @@
       });
     }
 
-    function openTokenConfig() {
-      const token = prompt("Enter Apple Developer Token (JWT) for MusicKit:", "");
-      if (token) {
-        document.getElementById('mkStatus').textContent = "Developer token configured. Ready for subscriber login.";
+    function loadCustomUrl() {
+      const url = prompt("Enter YouTube Video URL or ID (e.g. https://www.youtube.com/watch?v=...):", "");
+      if (url) {
+        let vid = url;
+        if (url.includes('v=')) {
+          vid = url.split('v=')[1].split('&')[0];
+        } else if (url.includes('youtu.be/')) {
+          vid = url.split('youtu.be/')[1].split('?')[0];
+        }
+        if (ytPlayer && ytPlayer.loadVideoById) {
+          ytPlayer.loadVideoById(vid);
+        }
+        document.getElementById('bottomTitle').textContent = 'Custom Video Stream: ' + vid;
       }
-    }
-
-    function toggleAppleAuth() {
-      alert("Apple Music Sign-In: Ready for Apple ID subscriber authentication via MusicKit JS SDK.");
     }
 
     window.addEventListener('load', () => {

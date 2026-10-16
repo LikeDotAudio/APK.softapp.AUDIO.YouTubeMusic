@@ -1,0 +1,16 @@
+{
+  "id": "Audio_YouTubeMusic",
+  "name": "YouTube Music & Video Controller",
+  "icon": "▶️",
+  "group": "Audio",
+  "subGroup": "Stream & Catalog",
+  "stage": "03c",
+  "kind": "web",
+  "class": "execution",
+  "entry": "index.html",
+  "tech": "web",
+  "app": "APK:Softapps/AUDIO/AUDIO.YouTubeMusic/index.html",
+  "description": "EVENT: YOUTUBE MUSIC CONTROLLER — YouTube IFrame API player, studio reference tracks, video/audio stream switcher, Web Audio API FFT visualizer, and APK broadcast bus bridge.",
+  "topic": "APK.audio/Gui/Softapps/Audio/YouTubeMusic",
+  "autostart": false
+}
