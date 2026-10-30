@@ -677,6 +677,11 @@
       }
     }
 
+    /* The banner's "Play Channel": load and play the selected track. */
+    function playCurrentTrack() {
+      selectTrack(currentTrackIdx);
+    }
+
     function prevTrack() {
       currentTrackIdx = (currentTrackIdx - 1 + CATALOG.length) % CATALOG.length;
       selectTrack(currentTrackIdx);

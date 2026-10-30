@@ -38,8 +38,6 @@ alongside the video.
 - **Visualizer loops pile up.** `startVisualizer` (`index.html:779`) is called from both
   `playAudioEngine` (`index.html:765`) and the `PLAYING` event (`index.html:619`) and never cancels
   the previous `requestAnimationFrame` loop.
-- **"Play Channel" throws.** The banner button calls `playCurrentTrack()` (`index.html:493`), which
-  is not defined anywhere in the page.
 - **Track time is a counter, not the video.** A one-second interval advances to the next entry at
   the catalog's `durationSec`, regardless of the real video length.
 - **Static telemetry.** "Opus 48kHz (YouTube Dash)" and "< 15 ms" latency (`index.html:535`,
