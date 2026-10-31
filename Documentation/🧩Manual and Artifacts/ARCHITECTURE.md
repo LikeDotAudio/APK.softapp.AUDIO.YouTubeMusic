@@ -11,32 +11,34 @@ iframe (`PODS/POD.THIN/OS/Apps/Project/mount-project-app/mount-project-app.js:15
 
 To open it on its own, browse to `/APK:Softapps/AUDIO/AUDIO.YouTubeMusic/index.html` on web-static
 or on the Storage-Portal at :8080, or open `index.html` from a checkout. The YouTube player needs
-internet access; the rest of the page works without it.
+internet access; the rest of the page works without it. The shared palette comes from
+`/FrontEnd/shared/apk-palette.css`, with inline fallbacks for a checkout opened from disk.
 
 ## Parts
 
 | Part | File | What it holds |
 | :-- | :-- | :-- |
-| Manifest | `display.json` | Launcher name, icon, group "Audio", stage `03c`, `entry` and `tech`. |
-| Page | `index.html` | Header, sidebar, catalog table, YouTube viewport, spectrum canvas, transport bar; all CSS and JS inline. |
-| Catalog | `index.html:574` | `CATALOG`: five hard-coded entries (YouTube video ID, title, artist, category, duration, tone frequency). |
-| YouTube player | `index.html:593` | `onYouTubeIframeAPIReady`, `onPlayerReady`, `onPlayerStateChange`: the `YT.Player` in `#ytPlayer` and its events. |
-| Tone engine | `index.html:734` | `playAudioEngine` / `pauseAudioEngine`: a triangle oscillator, analyser and gain node. |
-| Visualizer | `index.html:779` | `startVisualizer`: a `requestAnimationFrame` loop drawing analyser bins as bars. |
-| Custom video | `index.html:832` | `loadCustomUrl`: takes a `watch?v=` URL, a `youtu.be/` URL or a bare ID and loads it. |
+| Manifest | `display.json` | Launcher name, icon, group "Audio", stage `03c`, `entry` and `tech`; the description says it publishes nothing. `topic` is the display's identity in the OS catalogue (WEB.OsApi gives every display one), not a publish. |
+| Page | `index.html` | Header, sidebar, example table, YouTube viewport, player panel, transport bar; CSS and the UI script inline. The UI script talks to `player` (the adapter) only. |
+| Example videos | `catalog.js` | `CATALOG`: five ordinary YouTube video IDs, labelled "Example video" — not calibration material; `catalogTitle` shows YouTube's reported title once known; `formatTime`. |
+| YouTube adapter | `youtube-adapter.js` | `createYouTubeAdapter({YT, elementId, videoId, onReady, onState, onError})` → `load`, `play`, `pause`, `seek`, `setVolume`, `state`, `time`, `duration`, `title`; every call a safe no-op until ready. Pure `parseVideoId`, `stateName`, `uiState`. The only file that names `YT` or a player method. |
+| Tests | `test/` | `node --test`: the adapter against a fake `YT.Player` (state → UI mapping, calls, guards), URL parsing, and the page run in a vm over a stub DOM (no bus claim, no calibration labels, only the adapter names YT). |
 
 ## Data flow
 
-1. **Load.** The page loads `https://www.youtube.com/iframe_api` (`index.html:8`) and renders the
-   `CATALOG` rows. When the API calls `onYouTubeIframeAPIReady`, it creates a `YT.Player` cued to
-   the first entry's video ID.
-2. **Select and play.** A row click or the transport buttons call `loadVideoById` on the player and
-   start the tone engine at the entry's `freq`. Play/pause calls `playVideo` / `pauseVideo`.
-3. **Player events.** `PLAYING` starts the visualizer and the one-second timer; `PAUSED` and
-   `ENDED` stop the timer and update the labels.
-4. **Visualize.** Each animation frame reads the analyser's byte frequency data (the oscillator, not
-   the video) and draws 32 bars.
-5. **Seek and volume.** A click on the progress bar calls `seekTo` at the matching second of the
-   catalog duration. The slider sets the YouTube volume (0 to 100) and the tone gain.
-6. **Fetch.** The only network traffic is YouTube's own: the IFrame API script and the embedded
-   player. No bus topic is written and no APK.audio HTTP endpoint is called.
+1. **Load.** The page loads `https://www.youtube.com/iframe_api` and renders the `CATALOG` rows.
+   When the API calls `onYouTubeIframeAPIReady`, the page builds the adapter, which creates a
+   `YT.Player` cued to the first example.
+2. **Select and play.** A row click or the transport buttons call `player.load` / `play` / `pause`.
+3. **Player events.** The adapter turns each state code into a name and a UI state
+   (`playing`/`buffering` → playing; `paused`, `ended`, `cued`, `unstarted` → not); the page sets
+   the play button and label from it, records the title YouTube reports, and on `ended` loads the
+   next example.
+4. **Position.** Every 500 ms the page reads `player.time()` and `player.duration()` — the video's
+   real position and length — for the progress bar and the panel.
+5. **Seek and volume.** A click on the progress bar seeks to that fraction of the real duration.
+   The slider sets the YouTube volume (0 to 100).
+6. **No spectrum.** The video's audio plays inside YouTube's cross-origin frame, which the page
+   cannot measure, so there is no analyser and no tone (the panel says so).
+7. **Fetch.** The only network traffic is YouTube's own and the shared palette. No bus topic is
+   written and no APK.audio HTTP endpoint is called.

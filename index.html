@@ -6,15 +6,18 @@
   <title>YouTube Music Controller — APK.audio Softapp</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23ff0000'/><polygon points='40,30 70,50 40,70' fill='%23ffffff'/></svg>">
   <script src="https://www.youtube.com/iframe_api" async></script>
+  <!-- The shared palette (WEB.Frontend-Assets). The neutrals below read its fixed
+       dark tier-1 values; only the YouTube-red identity colours are this page's own. -->
+  <link rel="stylesheet" href="/FrontEnd/shared/apk-palette.css">
   <style>
     :root {
-      --bg: #0b0c10;
-      --panel: #13151c;
-      --panel-hover: #1c1e28;
-      --border: #202430;
-      --ink: #eef2fa;
-      --ink-dim: #8b99b5;
-      --ink-muted: #526079;
+      --bg: var(--pal-ink-900, #121212);
+      --panel: var(--pal-ink-800, #1a1a1a);
+      --panel-hover: var(--pal-ink-600, #2c2c2c);
+      --border: var(--pal-ink-600, #2c2c2c);
+      --ink: var(--pal-ink-100, #e0e0e0);
+      --ink-dim: var(--pal-ink-300, #888888);
+      --ink-muted: var(--pal-ink-700, #444444);
       --yt-red: #ff0000;
       --yt-glow: rgba(255, 0, 0, 0.28);
       --cyan: #00e5ff;
@@ -311,14 +314,6 @@
       border: none;
     }
 
-    canvas#audioVisualizer {
-      width: 100%;
-      height: 120px;
-      background: #080a0f;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-
     /* Bottom Player Bar */
     footer.player-bar {
       background: #12141c;
@@ -449,7 +444,7 @@
       </div>
       <div class="brand-text">
         <h1>YouTube Music & Video Controller</h1>
-        <span>APK.audio Media & Calibration Stream</span>
+        <span>APK.audio · YouTube IFrame player</span>
       </div>
     </div>
 
@@ -463,17 +458,15 @@
     <!-- Left Navigation -->
     <aside class="sidebar">
       <div>
-        <div class="nav-group-title">Channels & Playlists</div>
-        <div class="nav-item active" onclick="switchCategory('studio', this)">🎛️ Studio Calibration</div>
-        <div class="nav-item" onclick="switchCategory('audiophile', this)">🎧 Audiophile Reference</div>
-        <div class="nav-item" onclick="switchCategory('atmos', this)">🌌 Dolby Atmos & Spatial</div>
-        <div class="nav-item" onclick="switchCategory('frequency', this)">⚡ Frequency Sweep Tones</div>
+        <div class="nav-group-title">Videos</div>
+        <div class="nav-item active">▶️ Example videos</div>
+        <div class="nav-item" onclick="loadCustomUrl()">🔗 Any video by URL or ID</div>
       </div>
 
       <div>
         <div class="nav-group-title">APK Bus</div>
         <div style="font-size:11px; color:var(--ink-muted); line-height:1.4;">
-          Publishes track state onto <code>APK.audio/Gui/Softapps/Audio/YouTubeMusic/NowPlaying</code>
+          Not connected: this page publishes nothing on the bus.
         </div>
       </div>
     </aside>
@@ -482,27 +475,27 @@
     <section class="content-area">
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" id="catalogSearch" placeholder="Search YouTube Music Reference Catalog..." oninput="handleSearch(this.value)">
+        <input type="text" id="catalogSearch" placeholder="Search the example videos..." oninput="handleSearch(this.value)">
       </div>
 
       <div class="featured-banner">
         <div class="featured-thumb">▶️</div>
         <div class="featured-info">
-          <h2 id="bannerTitle">APK Studio Reference Calibration</h2>
-          <p id="bannerDesc">Studio alignment tones, high-dynamic acoustic mastering sweeps, and phase verification tracks.</p>
-          <button class="btn btn-red" onclick="playCurrentTrack()">▶ Play Channel</button>
+          <h2 id="bannerTitle">Example videos</h2>
+          <p id="bannerDesc">Ordinary YouTube videos that show the player working. Not calibration material: nothing here is a reference tone, noise or level.</p>
+          <button class="btn btn-red" onclick="playCurrentTrack()">▶ Play selected</button>
         </div>
       </div>
 
       <div>
-        <h3 style="margin: 0 0 12px 0; font-size:14px; color:var(--ink);">Audio Reference Catalog</h3>
+        <h3 style="margin: 0 0 12px 0; font-size:14px; color:var(--ink);">Example videos</h3>
         <table class="track-list">
           <thead>
             <tr>
               <th style="width:30px;">#</th>
-              <th>Track Title</th>
-              <th>Artist / Channel</th>
-              <th>Category</th>
+              <th>Title (as YouTube reports it)</th>
+              <th>Video ID</th>
+              <th>Kind</th>
               <th>Time</th>
             </tr>
           </thead>
@@ -517,24 +510,19 @@
     <aside class="visualizer-pane">
       <div class="visualizer-title">
         <span>🎬 YouTube Video Viewport</span>
-        <span style="font-size:10px; color:var(--green);">IFrame API Ready</span>
+        <span id="apiState" style="font-size:10px; color:var(--ink-dim);">Loading IFrame API…</span>
       </div>
 
       <div class="yt-frame-wrap">
         <div id="ytPlayer"></div>
       </div>
 
-      <div class="visualizer-title">
-        <span>⚡ FFT Frequency Spectrum</span>
-        <span style="font-size:10px; color:var(--cyan);">Web Audio API</span>
-      </div>
-      <canvas id="audioVisualizer" width="300" height="120"></canvas>
-
       <div style="background:var(--panel); border:1px solid var(--border); padding:14px; border-radius:8px; font-size:12px; line-height:1.6;">
-        <div style="font-size:11px; font-weight:700; color:var(--yt-red); margin-bottom:6px;">AUDIO ENGINE TELEMETRY</div>
-        <div>Codec: <strong>Opus 48kHz (YouTube Dash)</strong></div>
-        <div>Latency: <strong>< 15 ms</strong></div>
+        <div style="font-size:11px; font-weight:700; color:var(--yt-red); margin-bottom:6px;">PLAYER (AS THE IFRAME API REPORTS IT)</div>
+        <div>Video ID: <strong id="streamVideo">—</strong></div>
+        <div>Position: <strong id="streamPosition">0:00 / 0:00</strong></div>
         <div>Stream State: <strong id="streamState" style="color:var(--green);">Standby</strong></div>
+        <div style="color:var(--ink-muted); margin-top:6px;">No spectrum: the video's audio plays inside YouTube's cross-origin frame, which this page cannot measure.</div>
       </div>
     </aside>
   </main>
@@ -544,8 +532,8 @@
     <div class="player-left">
       <div class="player-art" id="bottomArt">▶️</div>
       <div class="player-meta">
-        <h4 id="bottomTitle">1kHz Precision Sine Calibration Tone</h4>
-        <span id="bottomArtist">APK Acoustic Lab</span>
+        <h4 id="bottomTitle">—</h4>
+        <span id="bottomArtist">YouTube</span>
       </div>
     </div>
 
@@ -560,302 +548,175 @@
         <div class="progress-bar" onclick="seekProgress(event)">
           <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
         </div>
-        <span id="timeTotal">3:30</span>
+        <span id="timeTotal">0:00</span>
       </div>
     </div>
 
     <div class="player-right">
       <span style="font-size:14px; color:var(--ink-dim);">🔊</span>
-      <input type="range" class="vol-slider" min="0" max="100" value="75" oninput="setVolume(this.value)">
+      <input type="range" class="vol-slider" id="volSlider" min="0" max="100" value="75" oninput="setVolume(this.value)">
     </div>
   </footer>
 
+  <script src="catalog.js"></script>
+  <script src="youtube-adapter.js"></script>
   <script>
-    const CATALOG = [
-      { id: 1, videoId: "9bZkp7q19f0", title: "1kHz Precision Sine Alignment (0 dBFS)", artist: "APK Acoustic Lab", category: "Calibration Tone", duration: "1:00", durationSec: 60, freq: 1000 },
-      { id: 2, videoId: "fJ9rUzIMcZQ", title: "Pink Noise Standard -20 LUFS Decorrelated", artist: "APK Acoustic Lab", category: "Benchmark Noise", duration: "2:00", durationSec: 120, freq: 440 },
-      { id: 3, videoId: "L_LUpnjgPso", title: "20Hz - 20,000Hz Logarithmic Frequency Sweep", artist: "Audio Engineering Lab", category: "Frequency Sweep", duration: "1:30", durationSec: 90, freq: 880 },
-      { id: 4, videoId: "kJQP7kiw5Fk", title: "Stereo Imaging & Binaural Phase Verifier", artist: "Spatial Acoustic Studio", category: "Dolby Atmos Test", duration: "2:45", durationSec: 165, freq: 528 },
-      { id: 5, videoId: "3JZ_D3ELwOQ", title: "Sub-Bass 30Hz - 80Hz Transient Punch Test", artist: "Transient Masters", category: "Sub Harmonic", duration: "3:15", durationSec: 195, freq: 55 }
-    ];
-
+    // CATALOG, catalogTitle, formatTime: catalog.js. createYouTubeAdapter, parseVideoId: youtube-adapter.js.
+    // This script never names YT or a player method: it talks to `player` (the adapter) only.
     let currentTrackIdx = 0;
     let isPlaying = false;
-    let ytPlayer = null;
-    let audioCtx = null;
-    let oscNode = null;
-    let gainNode = null;
-    let analyserNode = null;
-    let animId = null;
-    let playTimer = null;
-    let elapsedSec = 0;
+    let player = null;
+    let positionTimer = null;
+    const titles = {};               // videoId -> title YouTube reported
 
+    // The IFrame API calls this global when it has loaded.
     function onYouTubeIframeAPIReady() {
-      ytPlayer = new YT.Player('ytPlayer', {
-        height: '100%',
-        width: '100%',
+      player = createYouTubeAdapter({
+        YT: window.YT,
+        elementId: 'ytPlayer',
         videoId: CATALOG[currentTrackIdx].videoId,
-        playerVars: {
-          'playsinline': 1,
-          'controls': 1,
-          'modestbranding': 1
+        onReady: () => {
+          document.getElementById('apiState').textContent = 'IFrame API ready';
+          document.getElementById('streamState').textContent = 'Ready';
+          player.setVolume(document.getElementById('volSlider').value);
+          refreshPosition();
         },
-        events: {
-          'onReady': onPlayerReady,
-          'onStateChange': onPlayerStateChange
+        onState: (name, ui) => {
+          isPlaying = ui.playing;
+          document.getElementById('playBtn').textContent = ui.playing ? '⏸' : '▶';
+          document.getElementById('streamState').textContent = ui.label;
+          rememberTitle();
+          if (name === 'ended') nextTrack();
+        },
+        onError: (code) => {
+          document.getElementById('streamState').textContent = 'Error ' + code;
         }
       });
+      positionTimer = setInterval(refreshPosition, 500);
     }
 
-    function onPlayerReady(event) {
-      document.getElementById('streamState').textContent = 'Ready';
-    }
-
-    function onPlayerStateChange(event) {
-      if (event.data === YT.PlayerState.PLAYING) {
-        isPlaying = true;
-        document.getElementById('playBtn').textContent = '⏸';
-        document.getElementById('streamState').textContent = 'Playing';
-        startVisualizer();
-        startTimer();
-      } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
-        isPlaying = false;
-        document.getElementById('playBtn').textContent = '▶';
-        document.getElementById('streamState').textContent = 'Paused';
-        stopTimer();
+    // The loaded video's real title, once YouTube knows it.
+    function rememberTitle() {
+      const t = player ? player.title() : '';
+      const vid = currentVideoId();
+      if (t && vid) {
+        titles[vid] = t;
+        document.getElementById('bottomTitle').textContent = t;
+        renderRows();
       }
     }
 
+    function currentVideoId() {
+      return document.getElementById('streamVideo').dataset.vid || CATALOG[currentTrackIdx].videoId;
+    }
+
+    function refreshPosition() {
+      if (!player) return;
+      const now = player.time(), total = player.duration();
+      document.getElementById('timeCurrent').textContent = formatTime(now);
+      document.getElementById('timeTotal').textContent = formatTime(total);
+      document.getElementById('streamPosition').textContent = `${formatTime(now)} / ${formatTime(total)}`;
+      document.getElementById('progressFill').style.width = (total > 0 ? (now / total) * 100 : 0) + '%';
+    }
+
     function initTracks() {
+      renderRows();
+      updateTrackDisplay();
+    }
+
+    // The table only; leaves the "now loaded" panel alone (a URL-loaded video is not a row).
+    function renderRows() {
       const tbody = document.getElementById('trackTableBody');
       tbody.innerHTML = '';
       CATALOG.forEach((t, i) => {
         const tr = document.createElement('tr');
         tr.className = 'track-row' + (i === currentTrackIdx ? ' active-track' : '');
         tr.onclick = () => selectTrack(i);
+        const title = document.createElement('div');
+        title.style.cssText = 'font-weight:600; color:var(--ink);';
+        title.textContent = catalogTitle(t, titles);   // textContent: a title from YouTube is never HTML
         tr.innerHTML = `
           <td>${i + 1}</td>
-          <td>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div class="track-thumb">▶️</div>
-              <div style="font-weight:600; color:var(--ink);">${t.title}</div>
-            </div>
-          </td>
-          <td>${t.artist}</td>
+          <td><div style="display:flex; align-items:center; gap:10px;"><div class="track-thumb">▶️</div></div></td>
+          <td><code>${t.videoId}</code></td>
           <td><span style="font-size:10px; padding:2px 6px; border-radius:3px; background:rgba(255,0,0,0.15); color:var(--yt-red); font-weight:700;">${t.category}</span></td>
-          <td>${t.duration}</td>
+          <td>—</td>
         `;
+        tr.querySelector('.track-thumb').parentNode.appendChild(title);
         tbody.appendChild(tr);
       });
-      updateTrackDisplay();
+    }
+
+    function updateTrackDisplay() {
+      const track = CATALOG[currentTrackIdx];
+      const video = document.getElementById('streamVideo');
+      video.textContent = track.videoId;
+      video.dataset.vid = track.videoId;
+      document.getElementById('bottomTitle').textContent = catalogTitle(track, titles);
     }
 
     function selectTrack(idx) {
       currentTrackIdx = idx;
       initTracks();
-      const track = CATALOG[currentTrackIdx];
-      if (ytPlayer && ytPlayer.loadVideoById) {
-        ytPlayer.loadVideoById(track.videoId);
-      }
-      playAudioEngine();
-    }
-
-    function updateTrackDisplay() {
-      const track = CATALOG[currentTrackIdx];
-      document.getElementById('bottomTitle').textContent = track.title;
-      document.getElementById('bottomArtist').textContent = track.artist;
-      document.getElementById('timeTotal').textContent = track.duration;
+      if (player) player.load(CATALOG[currentTrackIdx].videoId);
     }
 
     function togglePlay() {
-      if (isPlaying) {
-        if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
-        pauseAudioEngine();
-      } else {
-        if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
-        playAudioEngine();
-      }
+      if (!player) return;
+      if (isPlaying) player.pause(); else player.play();
     }
 
-    /* The banner's "Play Channel": load and play the selected track. */
+    /* The banner's "Play selected": load and play the selected video. */
     function playCurrentTrack() {
       selectTrack(currentTrackIdx);
     }
 
     function prevTrack() {
-      currentTrackIdx = (currentTrackIdx - 1 + CATALOG.length) % CATALOG.length;
-      selectTrack(currentTrackIdx);
+      selectTrack((currentTrackIdx - 1 + CATALOG.length) % CATALOG.length);
     }
 
     function nextTrack() {
-      currentTrackIdx = (currentTrackIdx + 1) % CATALOG.length;
-      selectTrack(currentTrackIdx);
+      selectTrack((currentTrackIdx + 1) % CATALOG.length);
     }
 
     function setVolume(v) {
-      if (ytPlayer && ytPlayer.setVolume) {
-        ytPlayer.setVolume(parseInt(v));
-      }
-      if (gainNode) {
-        gainNode.gain.setValueAtTime(parseFloat(v) / 100, audioCtx.currentTime);
-      }
-    }
-
-    function startTimer() {
-      stopTimer();
-      playTimer = setInterval(() => {
-        elapsedSec++;
-        const track = CATALOG[currentTrackIdx];
-        if (elapsedSec >= track.durationSec) {
-          nextTrack();
-          elapsedSec = 0;
-        }
-        const min = Math.floor(elapsedSec / 60);
-        const sec = String(elapsedSec % 60).padStart(2, '0');
-        document.getElementById('timeCurrent').textContent = `${min}:${sec}`;
-        const pct = (elapsedSec / track.durationSec) * 100;
-        document.getElementById('progressFill').style.width = pct + '%';
-      }, 1000);
-    }
-
-    function stopTimer() {
-      if (playTimer) clearInterval(playTimer);
+      if (player) player.setVolume(v);
     }
 
     function seekProgress(e) {
-      const bar = e.currentTarget;
-      const rect = bar.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const pct = Math.max(0, Math.min(1, clickX / rect.width));
-      const track = CATALOG[currentTrackIdx];
-      elapsedSec = Math.floor(pct * track.durationSec);
-      document.getElementById('progressFill').style.width = (pct * 100) + '%';
-      if (ytPlayer && ytPlayer.seekTo) {
-        ytPlayer.seekTo(elapsedSec, true);
-      }
-    }
-
-    /* Web Audio API Visualizer Engine */
-    function playAudioEngine() {
-      isPlaying = true;
-      document.getElementById('playBtn').textContent = '⏸';
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-
-      const track = CATALOG[currentTrackIdx];
-      if (!analyserNode) {
-        analyserNode = audioCtx.createAnalyser();
-        analyserNode.fftSize = 64;
-      }
-      if (!gainNode) {
-        gainNode = audioCtx.createGain();
-        gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
-        gainNode.connect(audioCtx.destination);
-      }
-
-      if (oscNode) {
-        try { oscNode.stop(); oscNode.disconnect(); } catch(_) {}
-      }
-      oscNode = audioCtx.createOscillator();
-      oscNode.type = 'triangle';
-      oscNode.frequency.setValueAtTime(track.freq || 440, audioCtx.currentTime);
-      oscNode.connect(analyserNode);
-      analyserNode.connect(gainNode);
-      oscNode.start();
-
-      startVisualizer();
-      startTimer();
-    }
-
-    function pauseAudioEngine() {
-      isPlaying = false;
-      document.getElementById('playBtn').textContent = '▶';
-      if (oscNode) {
-        try { oscNode.stop(); oscNode.disconnect(); } catch(_) {}
-        oscNode = null;
-      }
-      stopTimer();
-    }
-
-    function startVisualizer() {
-      if (!analyserNode) return;
-      const canvas = document.getElementById('audioVisualizer');
-      const ctx = canvas.getContext('2d');
-      const bufferLength = analyserNode.frequencyBinCount;
-      const dataArray = new Uint8Array(bufferLength);
-
-      function render() {
-        animId = requestAnimationFrame(render);
-        analyserNode.getByteFrequencyData(dataArray);
-
-        ctx.fillStyle = '#080a0f';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        const barWidth = (canvas.width / bufferLength) * 2;
-        let x = 0;
-
-        for (let i = 0; i < bufferLength; i++) {
-          const barHeight = (dataArray[i] / 255) * canvas.height * 0.9;
-          const gradient = ctx.createLinearGradient(0, canvas.height, 0, 0);
-          gradient.addColorStop(0, '#ff0000');
-          gradient.addColorStop(0.7, '#ff5555');
-          gradient.addColorStop(1, '#00e5ff');
-
-          ctx.fillStyle = gradient;
-          ctx.fillRect(x, canvas.height - barHeight, barWidth - 2, barHeight);
-          x += barWidth;
-        }
-      }
-      render();
-    }
-
-    function switchCategory(cat, el) {
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      if (el) el.classList.add('active');
-      const titles = {
-        'studio': 'APK Studio Reference Calibration',
-        'audiophile': 'Audiophile Reference Channel',
-        'atmos': 'Dolby Atmos & Spatial Acoustic Demonstrations',
-        'frequency': 'Precision Frequency Sweeps & Chirps'
-      };
-      document.getElementById('bannerTitle').textContent = titles[cat] || 'YouTube Music Reference';
+      if (!player) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      player.seek(pct * player.duration());
+      refreshPosition();
     }
 
     function handleSearch(q) {
       const query = q.toLowerCase();
-      const rows = document.querySelectorAll('.track-row');
-      CATALOG.forEach((t, i) => {
-        const matches = t.title.toLowerCase().includes(query) || t.artist.toLowerCase().includes(query);
-        if (rows[i]) rows[i].style.display = matches ? '' : 'none';
+      document.querySelectorAll('.track-row').forEach((row, i) => {
+        const t = CATALOG[i];
+        const text = (catalogTitle(t, titles) + ' ' + t.videoId).toLowerCase();
+        row.style.display = text.includes(query) ? '' : 'none';
       });
     }
 
     function loadCustomUrl() {
-      const url = prompt("Enter YouTube Video URL or ID (e.g. https://www.youtube.com/watch?v=...):", "");
-      if (url) {
-        let vid = url;
-        if (url.includes('v=')) {
-          vid = url.split('v=')[1].split('&')[0];
-        } else if (url.includes('youtu.be/')) {
-          vid = url.split('youtu.be/')[1].split('?')[0];
-        }
-        if (ytPlayer && ytPlayer.loadVideoById) {
-          ytPlayer.loadVideoById(vid);
-        }
-        document.getElementById('bottomTitle').textContent = 'Custom Video Stream: ' + vid;
+      const input = prompt("Enter a YouTube video URL or ID (e.g. https://www.youtube.com/watch?v=...):", "");
+      if (!input) return;
+      const vid = parseVideoId(input);
+      if (!vid) {
+        document.getElementById('streamState').textContent = 'Not a YouTube video URL or ID';
+        return;
       }
+      if (player) player.load(vid);
+      const video = document.getElementById('streamVideo');
+      video.textContent = vid;
+      video.dataset.vid = vid;
+      document.getElementById('bottomTitle').textContent = 'YouTube video ' + vid;
     }
 
     window.addEventListener('load', () => {
       initTracks();
-      const canvas = document.getElementById('audioVisualizer');
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#080a0f';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
     });
   </script>
 </body>

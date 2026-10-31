@@ -5,6 +5,7 @@ AUDIO.YouTubeMusic is static files. It is served as it sits in the tree.
 - **Repository:** https://github.com/LikeDotAudio/APK.softapp.AUDIO.YouTubeMusic (private), a
   submodule of the APK.audio monorepo at `PODS/POD.THIN/Softapps/AUDIO/AUDIO.YouTubeMusic`.
 - **Build:** none. There is no bundler, package file or compile step.
+- **Test:** `node --test` from the repo root (Node 20+, no install): `test/adapter.test.js`, `test/page.test.js`.
 - **Images:** `PODS/POD.THIN/WEB.Frontend-Assets/Docker/Dockerfile` copies the whole
   `PODS/POD.THIN/Softapps` tree to `/srv/www/Softapps` and links it as `/srv/www/APK:Softapps`.
   That image (web-static) is the only one that carries Softapps. Since PLAN-3421.01 the
@@ -19,3 +20,12 @@ AUDIO.YouTubeMusic is static files. It is served as it sits in the tree.
   (`PODS/POD.manager/MANAGER.Docktor/K8/up-stack.sh`). Rebuilding `DATABASE.server.SQL` is no
   longer needed for Softapps, since that image proxies them. Then commit in this repository and bump
   the submodule pointer in APK.audio.
+
+## Delivered from the 2026-10-30 audit
+A softapp tile in the OS Launch Pad (group Audio), carried by the WEB.Frontend-Assets image.
+- **False bus claim removed** — the sidebar's "Publishes track state onto `…/YouTubeMusic/NowPlaying`" is now "Not connected: this page publishes nothing on the bus"; `display.json`'s description drops "studio reference tracks … FFT visualizer … APK broadcast bus bridge". Verified by `test/page.test.js`.
+- **`topic` with no publisher** — Kept by design: `topic` is the display's identity in the OS catalogue (WEB.OsApi `server.py` gives every display one, defaulting it when absent); it is documented as identity, not a publish, in ARCHITECTURE and PRINCIPLES.
+- **Catalog relabelled** — `CATALOG` moved to `catalog.js` as five "Example video" entries with their IDs; a row shows the title YouTube itself reports (`getVideoData`) once known, else "YouTube video <id>"; no calibration names, invented artists or durations. The "Studio Calibration / Dolby Atmos / Frequency Sweep" nav and banner are gone. The audible triangle-wave tone that played over the video, the spectrum drawn from it, and the fixed "Opus 48kHz / < 15 ms" telemetry are removed; the panel shows the real video ID, position and state, and says why there is no spectrum. Track time now comes from the player (`getCurrentTime` / `getDuration`), and `ended` loads the next example. Verified by `test/page.test.js`.
+- **`YT.Player` behind one adapter** — `youtube-adapter.js` (`createYouTubeAdapter`) is the only file that names `YT` or a player method; every call is a safe no-op until `onReady`; `parseVideoId` replaces the page's split-on-`v=` parsing (now also `embed/`, `shorts/`, and rejects non-IDs). Verified by `test/page.test.js` ("only the adapter names the IFrame API").
+- **Headless state-mapping check** — `test/adapter.test.js` drives the adapter with a fake `YT.Player`: every documented state code → UI state, the calls and their clamping, the pre-ready guard, error reporting; `test/page.test.js` runs the inline script against a fake IFrame API (ready → volume, play, ended → next, real title shown as text, URL load). `node --test`: 9/9 pass.
+- **Shared palette** — neutrals read the fixed dark tier-1 tokens of `/FrontEnd/shared/apk-palette.css` (WEB.Frontend-Assets, W09), with inline fallbacks; YouTube red stays local.
