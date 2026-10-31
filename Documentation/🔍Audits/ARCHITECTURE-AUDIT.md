@@ -9,7 +9,7 @@ Single-page YouTube player softapp: IFrame Player API behind one adapter, five e
 ## Context map
 | Talks to | How (topic / endpoint / file / import) | Relationship |
 |---|---|---|
-| APK:OS Launch Pad (WEB.OsApi walker, WEB.Frontend-Assets snapshot) | `display.json` manifest (`topic` = display identity only) | Published Language (manifest) — Conformist |
+| APK:OS Launch Pad (WEB.OsApi walker, WEB.Frontend-Assets snapshot) | `display.json` manifest (no `topic`: nothing publishes, the OS default identity applies) | Published Language (manifest) — Conformist |
 | WEB.Frontend-Assets (web-static image) | the whole Softapps tree is `COPY`d into the image by the parent; `/FrontEnd/shared/apk-palette.css` | Customer–Supplier (by design: Softapps are baked into one image) |
 | YouTube IFrame Player API | `<script src="https://www.youtube.com/iframe_api">`, wrapped by `youtube-adapter.js` | Anti-corruption layer (adapter) over a vendor API |
 
