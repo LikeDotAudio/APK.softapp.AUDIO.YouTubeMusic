@@ -18,8 +18,8 @@ internet access; the rest of the page works without it. The shared palette comes
 
 | Part | File | What it holds |
 | :-- | :-- | :-- |
-| Manifest | `display.json` | Launcher name, icon, group "Audio", stage `03c`, `entry` and `tech`; the description says it publishes nothing. `topic` is the display's identity in the OS catalogue (WEB.OsApi gives every display one), not a publish. |
-| Page | `index.html` | Header, sidebar, example table, YouTube viewport, player panel, transport bar; CSS and the UI script inline. The UI script talks to `player` (the adapter) only. |
+| Manifest | `display.json` | Launcher name, icon, group "Audio", stage `03c`, `entry` and `tech`; the description says it publishes nothing. No `topic` key: nothing publishes, so WEB.OsApi's default display identity `APK.audio/Gui/Display/<id>` applies. |
+| Page | `index.html` | Header, sidebar (video list only; no bus block), example table, YouTube viewport, player panel, transport bar; CSS and the UI script inline. The UI script talks to `player` (the adapter) only. |
 | Example videos | `catalog.js` | `CATALOG`: five ordinary YouTube video IDs, labelled "Example video" — not calibration material; `catalogTitle` shows YouTube's reported title once known; `formatTime`. |
 | YouTube adapter | `youtube-adapter.js` | `createYouTubeAdapter({YT, elementId, videoId, onReady, onState, onError})` → `load`, `play`, `pause`, `seek`, `setVolume`, `state`, `time`, `duration`, `title`; every call a safe no-op until ready. Pure `parseVideoId`, `stateName`, `uiState`. The only file that names `YT` or a player method. |
 | Tests | `test/` | `node --test`: the adapter against a fake `YT.Player` (state → UI mapping, calls, guards), URL parsing, and the page run in a vm over a stub DOM (no bus claim, no calibration labels, only the adapter names YT). |

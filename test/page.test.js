@@ -13,8 +13,10 @@ const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'display.json'), 'utf8'));
 
 test('no bus claim in the page or the manifest', () => {
-  assert.doesNotMatch(html, /NowPlaying|Publishes track state/);
-  assert.match(html, /publishes nothing on the bus/);
+  assert.doesNotMatch(html, /NowPlaying|Publishes track state|APK Bus/);
+  // Nothing publishes, so the manifest names no topic (WS-03): the default
+  // APK.audio/Gui/Display/<id> applies.
+  assert.equal(manifest.topic, undefined);
   assert.doesNotMatch(manifest.description, /bus bridge|studio reference|FFT/i);
   assert.match(manifest.description, /nothing on the bus/);
 });

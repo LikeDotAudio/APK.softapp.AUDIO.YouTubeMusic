@@ -24,6 +24,6 @@ tone played beside the video would measure the wrong thing.
 ## Where it breaks them
 
 - **Inert manifest keys.** `app`, `kind`, `class` and `autostart` are ignored for a folder under
-  Softapps (`server.py` `project_apps`). `topic` is only the display's identity.
+  Softapps (`server.py` `project_apps`). There is no `topic` key, since nothing publishes.
 - **Remote content.** The example IDs are third-party videos; one can be removed or region-blocked
   at any time (the adapter reports the player's error code in the state label).

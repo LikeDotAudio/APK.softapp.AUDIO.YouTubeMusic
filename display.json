@@ -11,6 +11,5 @@
   "tech": "web",
   "app": "APK:Softapps/AUDIO/AUDIO.YouTubeMusic/index.html",
   "description": "EVENT: YOUTUBE MUSIC CONTROLLER — the YouTube IFrame player behind one adapter: five example videos (ordinary videos, not calibration material), any video by URL or ID, play/pause/next/seek/volume from the page. Publishes nothing on the bus.",
-  "topic": "APK.audio/Gui/Softapps/Audio/YouTubeMusic",
   "autostart": false
 }
