@@ -29,3 +29,6 @@ A softapp tile in the OS Launch Pad (group Audio), carried by the WEB.Frontend-A
 - **`YT.Player` behind one adapter** — `youtube-adapter.js` (`createYouTubeAdapter`) is the only file that names `YT` or a player method; every call is a safe no-op until `onReady`; `parseVideoId` replaces the page's split-on-`v=` parsing (now also `embed/`, `shorts/`, and rejects non-IDs). Verified by `test/page.test.js` ("only the adapter names the IFrame API").
 - **Headless state-mapping check** — `test/adapter.test.js` drives the adapter with a fake `YT.Player`: every documented state code → UI state, the calls and their clamping, the pre-ready guard, error reporting; `test/page.test.js` runs the inline script against a fake IFrame API (ready → volume, play, ended → next, real title shown as text, URL load). `node --test`: 9/9 pass.
 - **Shared palette** — neutrals read the fixed dark tier-1 tokens of `/FrontEnd/shared/apk-palette.css` (WEB.Frontend-Assets, W09), with inline fallbacks; YouTube red stays local.
+
+## Releases
+- **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.
