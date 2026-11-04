@@ -235,24 +235,6 @@
     }
 
     /* Track List */
-    .track-list {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    .track-list th {
-      text-align: left;
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
-      color: var(--ink-muted);
-      font-size: 11px;
-      text-transform: uppercase;
-    }
-    .track-list td {
-      padding: 10px 12px;
-      border-bottom: 1px solid #141722;
-      color: var(--ink-dim);
-    }
     .track-row {
       cursor: pointer;
       transition: background 0.15s ease;
@@ -431,6 +413,7 @@
       cursor: pointer;
     }
   </style>
+  <link rel="stylesheet" href="vendor/apk-table/apk-table.css">
 </head>
 <body>
 
@@ -482,20 +465,7 @@
 
       <div>
         <h3 style="margin: 0 0 12px 0; font-size:14px; color:var(--ink);">Example videos</h3>
-        <table class="track-list">
-          <thead>
-            <tr>
-              <th style="width:30px;">#</th>
-              <th>Title (as YouTube reports it)</th>
-              <th>Video ID</th>
-              <th>Kind</th>
-              <th>Time</th>
-            </tr>
-          </thead>
-          <tbody id="trackTableBody">
-            <!-- Rendered by JS -->
-          </tbody>
-        </table>
+        <div id="trackTable" class="apk-table-host"></div>
       </div>
     </section>
 
@@ -552,6 +522,9 @@
   </footer>
 
   <script src="catalog.js"></script>
+  <!-- THE ONE TABLE (FrontEnd/shared/apk-table.*, vendored; check.sh webshared) -->
+  <script src="vendor/apk-table/apk-table.js"></script>
+  <script src="track-table.js"></script>
   <script src="youtube-adapter.js"></script>
   <script>
     // CATALOG, catalogTitle, formatTime: catalog.js. createYouTubeAdapter, parseVideoId: youtube-adapter.js.
@@ -618,26 +591,11 @@
     }
 
     // The table only; leaves the "now loaded" panel alone (a URL-loaded video is not a row).
+    let tracks = null;   // APKTable 'youtube-music-tracks' (track-table.js)
     function renderRows() {
-      const tbody = document.getElementById('trackTableBody');
-      tbody.innerHTML = '';
-      CATALOG.forEach((t, i) => {
-        const tr = document.createElement('tr');
-        tr.className = 'track-row' + (i === currentTrackIdx ? ' active-track' : '');
-        tr.onclick = () => selectTrack(i);
-        const title = document.createElement('div');
-        title.style.cssText = 'font-weight:600; color:var(--ink);';
-        title.textContent = catalogTitle(t, titles);   // textContent: a title from YouTube is never HTML
-        tr.innerHTML = `
-          <td>${i + 1}</td>
-          <td><div style="display:flex; align-items:center; gap:10px;"><div class="track-thumb">▶️</div></div></td>
-          <td><code>${t.videoId}</code></td>
-          <td><span style="font-size:10px; padding:2px 6px; border-radius:3px; background:rgba(255,0,0,0.15); color:var(--yt-red); font-weight:700;">${t.category}</span></td>
-          <td>—</td>
-        `;
-        tr.querySelector('.track-thumb').parentNode.appendChild(title);
-        tbody.appendChild(tr);
-      });
+      if (typeof APKTable === 'undefined') return;   // no table module loaded: the player still plays
+      if (!tracks) tracks = trackTable(document.getElementById('trackTable'), { onSelect: selectTrack, isActive: (i) => i === currentTrackIdx });
+      tracks.setRows(trackRows(CATALOG, titles));
     }
 
     function updateTrackDisplay() {
@@ -685,12 +643,7 @@
     }
 
     function handleSearch(q) {
-      const query = q.toLowerCase();
-      document.querySelectorAll('.track-row').forEach((row, i) => {
-        const t = CATALOG[i];
-        const text = (catalogTitle(t, titles) + ' ' + t.videoId).toLowerCase();
-        row.style.display = text.includes(query) ? '' : 'none';
-      });
+      if (tracks) tracks.filter(q);
     }
 
     function loadCustomUrl() {
