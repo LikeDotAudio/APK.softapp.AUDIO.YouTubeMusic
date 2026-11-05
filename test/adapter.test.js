@@ -78,3 +78,18 @@ test('after onReady the adapter drives the player and reports state changes', ()
   f.fire('onError', 150);
   assert.equal(error, 150);
 });
+
+test('errorProblem: each documented YouTube error is a catalogue problem with a first step', () => {
+  const { errorProblem } = require('../youtube-adapter.js');
+  assert.equal(errorProblem(2).problem, 'bad_input');
+  assert.equal(errorProblem(5).problem, 'unsupported_browser');
+  assert.equal(errorProblem(100).problem, 'http_not_found');
+  assert.equal(errorProblem(101).problem, 'http_forbidden');
+  assert.equal(errorProblem(150).problem, 'http_forbidden');
+  for (const c of [2, 5, 100, 150, 999]) assert.ok(errorProblem(c).fix.length >= 1 && errorProblem(c).detail);
+  // In the whole tree, each code is one the catalogue knows (a lone submodule checkout skips this).
+  const cat = require('node:path').join(__dirname, '..', '..', '..', '..', '..', '..', 'contracts', 'problems', 'problems.json');
+  if (!require('node:fs').existsSync(cat)) return;
+  const json = require(cat); const codes = Object.keys(json.problems || json);
+  for (const c of [2, 5, 100, 150, 999]) assert.ok(codes.includes(errorProblem(c).problem), errorProblem(c).problem);
+});

@@ -33,6 +33,23 @@ function uiState(name) {
   }
 }
 
+// A YouTube onError code (the IFrame API's documented ones) → the APK problem
+// code to show, what it means, and the first thing to do. Wire constants only.
+function errorProblem(code) {
+  switch (Number(code)) {
+    case 2: return { problem: 'bad_input', detail: 'YouTube error 2: the video ID is not valid',
+      fix: ['Check the URL or ID: an ID is 11 letters, digits, - or _ (the part after v= or youtu.be/).'] };
+    case 5: return { problem: 'unsupported_browser', detail: 'YouTube error 5: this browser cannot play the video in its HTML5 player',
+      fix: ['Try another video, or open it in a current Chrome, Edge or Firefox.'] };
+    case 100: return { problem: 'http_not_found', detail: 'YouTube error 100: the video was removed or made private',
+      fix: ['Pick another row, or load a different video by URL.'] };
+    case 101: case 150: return { problem: 'http_forbidden', detail: 'YouTube error ' + code + ': the owner does not allow this video to play embedded',
+      fix: ['Watch it on youtube.com instead, or pick a video that allows embedding.'] };
+    default: return { problem: 'device_unreachable', detail: 'YouTube player error ' + code,
+      fix: ['Press Retry to load the video again; check this machine can reach youtube.com.'] };
+  }
+}
+
 // Build the player in `elementId`. Callbacks: onReady(), onState(name, ui),
 // onError(code). Every method is safe before the player is ready (it is a no-op
 // that returns a neutral value) — the page never checks `player && player.x`.
@@ -68,5 +85,5 @@ function createYouTubeAdapter({ YT, elementId, videoId, onReady, onState, onErro
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { YT_STATES, parseVideoId, stateName, uiState, createYouTubeAdapter };
+  module.exports = { YT_STATES, parseVideoId, stateName, uiState, errorProblem, createYouTubeAdapter };
 }

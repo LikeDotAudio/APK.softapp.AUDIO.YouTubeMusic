@@ -521,6 +521,9 @@
     </div>
   </footer>
 
+  <!-- The SDK (vendored): ? help (F1), and a failure says what happened / why / do this. -->
+  <script src="./vendor/apk-contracts/apk-contracts.global.js"></script>
+  <script src="./vendor/apk-softapp/apk-softapp.js"></script>
   <script src="catalog.js"></script>
   <!-- THE ONE TABLE (FrontEnd/shared/apk-table.*, vendored; check.sh webshared) -->
   <script src="vendor/apk-table/apk-table.js"></script>
@@ -534,6 +537,35 @@
     let player = null;
     let positionTimer = null;
     const titles = {};               // videoId -> title YouTube reported
+
+    const YT_API_WAIT_MS = 15000;    // how long the IFrame API may take before the page says it did not come
+
+    // A problem card through the SDK; without it, the status line keeps the short word.
+    function showProblem(code, opts) {
+      if (window.APKSoftapp) window.APKSoftapp.showProblem(code, opts);
+      else console.error(code, opts && opts.detail);
+    }
+
+    // The IFrame API (youtube.com/iframe_api) has not arrived: offline, blocked, or still loading.
+    function apiMissing() {
+      document.getElementById('apiState').textContent = 'IFrame API not loaded';
+      showProblem('fetch_failed', {
+        subject: 'YouTube IFrame API', detail: 'https://www.youtube.com/iframe_api did not load',
+        fix: ['Check this machine can reach www.youtube.com (the bench may be offline).',
+              'An ad or script blocker may be stopping youtube.com/iframe_api: allow it for this page.'],
+        onRetry: retryApi,
+      });
+    }
+    function retryApi() {
+      if (player) return;
+      document.getElementById('apiState').textContent = 'Loading IFrame API…';
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.async = true;
+      s.onerror = apiMissing;
+      document.head.appendChild(s);
+      if (typeof setTimeout === 'function') setTimeout(() => { if (!player) apiMissing(); }, YT_API_WAIT_MS);
+    }
 
     // The IFrame API calls this global when it has loaded.
     function onYouTubeIframeAPIReady() {
@@ -556,6 +588,9 @@
         },
         onError: (code) => {
           document.getElementById('streamState').textContent = 'Error ' + code;
+          const e = errorProblem(code);
+          showProblem(e.problem, { subject: 'Video ' + currentVideoId(), detail: e.detail, fix: e.fix,
+            onRetry: () => { if (player) player.load(currentVideoId()); } });
         }
       });
       positionTimer = setInterval(refreshPosition, 500);
@@ -613,7 +648,7 @@
     }
 
     function togglePlay() {
-      if (!player) return;
+      if (!player) { apiMissing(); return; }
       if (isPlaying) player.pause(); else player.play();
     }
 
@@ -652,6 +687,9 @@
       const vid = parseVideoId(input);
       if (!vid) {
         document.getElementById('streamState').textContent = 'Not a YouTube video URL or ID';
+        showProblem('bad_input', { subject: 'Load video', detail: 'not a YouTube video URL or ID: ' + String(input).slice(0, 120),
+          fix: ['Paste a link like https://www.youtube.com/watch?v=… or https://youtu.be/…, or the 11-character ID alone.'],
+          onRetry: loadCustomUrl });
         return;
       }
       if (player) player.load(vid);
@@ -662,6 +700,30 @@
     }
 
     window.addEventListener('load', () => {
+      if (window.APKSoftapp) window.APKSoftapp.describe({
+        name: 'YouTube Music Interface',
+        does: 'Plays YouTube videos through the official IFrame player: a short example list, or any video by URL or ID. Publishes nothing on the bus.',
+        inputs: [
+          { name: 'YouTube IFrame API', from: 'https://www.youtube.com/iframe_api (needs internet)' },
+          { name: 'Videos', from: 'the example rows (catalog.js), or a URL / ID you paste with Load Custom Video', kind: 'video' },
+          { name: 'Titles', from: 'what YouTube reports for each loaded video' },
+          { name: 'Search', from: 'the search box: filters the table' },
+        ],
+        outputs: [
+          { name: 'Audio and video', to: 'the embedded YouTube player, through your speakers', kind: 'audio' },
+          { name: 'Stream panel', to: 'state, video ID and position on the right' },
+        ],
+        controls: [
+          { name: 'Play / Pause', how: '▶ in the player bar (or the player itself)' },
+          { name: 'Previous / Next', how: '⏮ ⏭; the next row loads when a video ends' },
+          { name: 'Pick a video', how: 'click a row; "Play selected" loads it' },
+          { name: 'Any video', how: '🔗 Load Custom Video / URL: paste a link or 11-character ID' },
+          { name: 'Seek', how: 'click the progress bar' },
+          { name: 'Volume', how: 'the slider (0–100)' },
+        ],
+        problems: ['fetch_failed', 'bad_input', 'http_not_found', 'http_forbidden', 'unsupported_browser'],
+      });
+      if (typeof setTimeout === 'function') setTimeout(() => { if (!player) apiMissing(); }, YT_API_WAIT_MS);
       initTracks();
     });
   </script>
