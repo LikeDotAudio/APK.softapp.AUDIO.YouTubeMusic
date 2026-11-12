@@ -30,5 +30,14 @@ A softapp tile in the OS Launch Pad (group Audio), carried by the WEB.Frontend-A
 - **Headless state-mapping check** — `test/adapter.test.js` drives the adapter with a fake `YT.Player`: every documented state code → UI state, the calls and their clamping, the pre-ready guard, error reporting; `test/page.test.js` runs the inline script against a fake IFrame API (ready → volume, play, ended → next, real title shown as text, URL load). `node --test`: 9/9 pass.
 - **Shared palette** — neutrals read the fixed dark tier-1 tokens of `/FrontEnd/shared/apk-palette.css` (WEB.Frontend-Assets, W09), with inline fallbacks; YouTube red stays local.
 
+## Delivered 2026-11-11 – 2026-11-12
+
+From this repository's own commits (the commit message is the record):
+
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (report.ts: LogLine + ProblemRecord, System/Problems family) (`dff76fc`)
+- vendor/apk-softapp: re-vendored — every problem card is reported through the SDK (ROAD-3695 step 2) (`7320b64`)
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (five report codes, ROAD-3695; unit-gate, ROAD-3684) (`b31c6fb`)
+- re-vendor apk-contracts web bundle: contracts 2.4.0 retires APK.audio/Tests/{suite} (ROAD-3729) (`c9a8057`)
+
 ## Releases
 - **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.
