@@ -9,5 +9,6 @@ How to use it and how it is built.
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | AUDIO.YouTubeMusic architecture |
 | [INTERFACES.md](INTERFACES.md) | APK.softapp.AUDIO.YouTubeMusic — interfaces and deployment |
+| [MANUAL.md](MANUAL.md) | Manual — YouTube Music and Video Controller |
 | [SMOKE.md](SMOKE.md) | Smoke test — AUDIO.YouTubeMusic |
 <!-- /wiki:index -->

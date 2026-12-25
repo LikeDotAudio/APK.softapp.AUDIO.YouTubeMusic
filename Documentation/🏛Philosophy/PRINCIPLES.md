@@ -23,7 +23,6 @@ tone played beside the video would measure the wrong thing.
 
 ## Where it breaks them
 
-- **Inert manifest keys.** `app`, `kind`, `class` and `autostart` are ignored for a folder under
-  Softapps (`server.py` `project_apps`). There is no `topic` key, since nothing publishes.
-- **Remote content.** The example IDs are third-party videos; one can be removed or region-blocked
-  at any time (the adapter reports the player's error code in the state label).
+- **Inert manifest keys.** The walker does not use `kind`, `class` or `autostart` for a folder under Softapps. It does carry `app` (`WEB.OsApi/SRC/osapi/apps.py:118`). There is no `topic` key, since nothing publishes.
+- **The example list is hidden.** The host element has the class `apk-table-host` (`index.html:468`). The vendored style sets that class to `display: none` (`vendor/apk-table/apk-table.css:62`).
+- **Remote content.** The example IDs are third-party videos. One can be removed or blocked at any time. The player error code then shows in the state label.
